@@ -12,6 +12,7 @@ interface MusicContextType {
   currentSong: Song | null;
   isPlaying: boolean;
   songs: Song[];
+  audioRef: React.RefObject<HTMLAudioElement>;
   playSong: (song: Song) => void;
   togglePlay: () => void;
   nextSong: () => void;
@@ -93,6 +94,7 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
         currentSong,
         isPlaying,
         songs: sampleSongs,
+        audioRef,
         playSong,
         togglePlay,
         nextSong,
@@ -105,6 +107,10 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
         onError={(e) => {
           console.error("Audio error:", e);
           setIsPlaying(false);
+        }}
+        onEnded={() => {
+          setIsPlaying(false);
+          nextSong();
         }}
       />
       {children}

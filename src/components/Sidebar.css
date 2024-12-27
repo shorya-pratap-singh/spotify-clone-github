@@ -1,7 +1,7 @@
 .sidebar {
   grid-area: sidebar;
-  background-color: #000;
-  color: #fff;
+  background-color: #000000;
+  color: #FFFFFF;
   padding: 20px;
 }
 
@@ -20,17 +20,26 @@
 }
 
 .nav-links a {
-  color: #b3b3b3;
+  color: #B3B3B3;
   text-decoration: none;
   display: flex;
   align-items: center;
   gap: 15px;
   font-size: 14px;
-  transition: color 0.2s;
+  padding: 8px 12px;
+  border-radius: 4px;
+  transition: all 0.2s;
 }
 
-.nav-links a:hover {
-  color: #fff;
+.nav-links a:hover,
+.nav-links a:focus {
+  color: #FFFFFF;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.nav-links a.active {
+  color: #FFFFFF;
+  background-color: rgba(255, 255, 255, 0.2);
 }
 
 .nav-links i {
@@ -39,6 +48,15 @@
 
 .menu-toggle {
   display: none;
+  color: #FFFFFF;
+  background-color: rgba(0, 0, 0, 0.7);
+  padding: 8px;
+  border-radius: 50%;
+}
+
+.menu-toggle:focus {
+  outline: 2px solid #1DB954;
+  outline-offset: 2px;
 }
 
 /* Responsive Styles */

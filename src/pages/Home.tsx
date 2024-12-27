@@ -31,21 +31,25 @@ function Home() {
   return (
     <SongListContainer>
       <h2>Available Songs</h2>
-      {songs.map((song) => (
-        <SongItem 
-          key={song.id}
-          onClick={() => playSong(song)}
-          style={{
-            backgroundColor: currentSong?.id === song.id ? 'rgba(255, 255, 255, 0.1)' : 'transparent'
-          }}
-        >
-          <img src={song.cover} alt={song.title} />
-          <div>
-            <h4>{song.title}</h4>
-            <p>{song.artist}</p>
-          </div>
-        </SongItem>
-      ))}
+      <div role="list" aria-label="Songs list">
+        {songs.map((song) => (
+          <SongItem 
+            key={song.id}
+            onClick={() => playSong(song)}
+            role="listitem"
+            aria-current={currentSong?.id === song.id ? 'true' : undefined}
+            style={{
+              backgroundColor: currentSong?.id === song.id ? 'rgba(255, 255, 255, 0.1)' : 'transparent'
+            }}
+          >
+            <img src={song.cover} alt={`Album art for ${song.title}`} />
+            <div>
+              <h4>{song.title}</h4>
+              <p>{song.artist}</p>
+            </div>
+          </SongItem>
+        ))}
+      </div>
     </SongListContainer>
   );
 }
