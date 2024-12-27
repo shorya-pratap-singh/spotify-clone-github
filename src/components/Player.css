@@ -1,0 +1,82 @@
+.player {
+  grid-area: player;
+  background-color: #181818;
+  border-top: 1px solid #282828;
+  padding: 15px;
+  color: white;
+}
+
+.player-content {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: center;
+  gap: 20px;
+}
+
+.track-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.track-image {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+}
+
+.track-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.control-buttons {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.volume-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+  .player-content {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .track-info {
+    justify-content: center;
+  }
+
+  .volume-controls {
+    justify-content: center;
+  }
+
+  .track-image {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 480px) {
+  .player {
+    padding: 10px;
+  }
+
+  .control-buttons {
+    gap: 15px;
+  }
+} 
