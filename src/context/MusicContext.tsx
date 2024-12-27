@@ -12,12 +12,13 @@ interface MusicContextType {
   currentSong: Song | null;
   isPlaying: boolean;
   songs: Song[];
-  audioRef: React.RefObject<HTMLAudioElement>;
+  audioRef: React.RefObject<HTMLAudioElement | null>;
   playSong: (song: Song) => void;
   togglePlay: () => void;
   nextSong: () => void;
   previousSong: () => void;
   setVolume: (volume: number) => void;
+  searchSongs: (term: string) => Song[];
 }
 
 const MusicContext = createContext<MusicContextType | undefined>(undefined);
@@ -26,25 +27,32 @@ const MusicContext = createContext<MusicContextType | undefined>(undefined);
 const sampleSongs: Song[] = [
   {
     id: 1,
-    title: "Test Song",
-    artist: "Test Artist",
+    title: "Baarishein Cover",
+    artist: "Shorya Noob",
+    cover: "https://picsum.photos/200?random=3",
+    audioUrl: process.env.PUBLIC_URL + "/audio/Baarishein.mp3"
+  },
+  {
+    id: 3,
+    title: "Baby Elephant Walk",
+    artist: "Baby Elephant",
     cover: "https://picsum.photos/200?random=1",
     audioUrl: "https://www2.cs.uic.edu/~i101/SoundFiles/BabyElephantWalk60.wav"
   },
   {
     id: 2,
-    title: "Sample Song 2",
-    artist: "Artist 2",
+    title: "I am a Rockstar",
+    artist: "Suyash Rockstar",
     cover: "https://picsum.photos/200?random=2",
     audioUrl: process.env.PUBLIC_URL + "/audio/song2.mp3"
-  },
+  }
   // Add more songs here
 ];
 
 export function MusicProvider({ children }: { children: React.ReactNode }) {
   const [currentSong, setCurrentSong] = useState<Song | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
 
   const playSong = (song: Song) => {
     setCurrentSong(song);
@@ -88,6 +96,15 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const searchSongs = (term: string): Song[] => {
+    if (!term.trim()) return sampleSongs;
+    
+    return sampleSongs.filter(song => 
+      song.title.toLowerCase().includes(term.toLowerCase()) ||
+      song.artist.toLowerCase().includes(term.toLowerCase())
+    );
+  };
+
   return (
     <MusicContext.Provider
       value={{
@@ -100,6 +117,7 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
         nextSong,
         previousSong,
         setVolume,
+        searchSongs,
       }}
     >
       <audio 

@@ -44,9 +44,10 @@ const TrackInfo = styled.div`
 const PlaybackControls = styled.div`
   display: flex;
   align-items: center;
-  gap: 24px;
-  width: 40%;
   justify-content: center;
+  gap: 24px;
+  width: 100%;
+  margin: 0 auto;
 
   button {
     background: none;
@@ -72,15 +73,53 @@ const PlaybackControls = styled.div`
   }
 `;
 
+const VolumeButton = styled.button`
+  background: none;
+  border: none;
+  color: #FFFFFF;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s;
+  position: relative;
+
+  &:hover {
+    opacity: 0.8;
+  }
+
+  &.muted::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 2px;
+    background-color: #FFFFFF;
+    transform: rotate(-45deg);
+    transition: transform 0.2s ease;
+    animation: strikeThrough 0.2s ease forwards;
+  }
+
+  @keyframes strikeThrough {
+    from {
+      transform: rotate(-45deg) scaleX(0);
+    }
+    to {
+      transform: rotate(-45deg) scaleX(1);
+    }
+  }
+`;
+
 const VolumeControls = styled.div`
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 30%;
+  width: 20%;
   justify-content: flex-end;
+  margin-right: 20px;
 
   input {
-    width: 100px;
+    width: 80px;
   }
 `;
 
@@ -88,9 +127,25 @@ const ProgressContainer = styled.div`
   width: 100%;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   color: #B3B3B3;
   font-size: 0.75rem;
+  max-width: 500px;
+  margin: 0 auto;
+`;
+
+const TimePreview = styled.div`
+  position: absolute;
+  top: -25px;
+  padding: 4px 6px;
+  background-color: rgba(0, 0, 0, 0.7);
+  border-radius: 4px;
+  font-size: 12px;
+  color: white;
+  transform: translateX(-50%);
+  pointer-events: none;
+  display: none;
 `;
 
 const ProgressBar = styled.div`
@@ -104,7 +159,23 @@ const ProgressBar = styled.div`
   &:hover {
     .progress-hover {
       background-color: #1DB954;
+      transform: scaleY(1.5);
     }
+    ${TimePreview} {
+      display: block;
+    }
+  }
+
+  &:hover::after {
+    content: '';
+    position: absolute;
+    right: ${props => `calc(${100 - props.progress}% - 6px)`};
+    top: -4px;
+    width: 12px;
+    height: 12px;
+    background-color: #FFFFFF;
+    border-radius: 50%;
+    transition: opacity 0.2s;
   }
 `;
 
@@ -115,10 +186,11 @@ const Progress = styled.div`
   position: absolute;
   top: 0;
   left: 0;
-  transition: width 0.1s linear;
+  transition: all 0.1s linear;
+  transform-origin: left;
 
   &.progress-hover {
-    background-color: #B3B3B3;
+    transition: all 0.2s ease;
   }
 `;
 
@@ -133,8 +205,12 @@ function Player() {
     audioRef
   } = useMusic();
   const [volumeLevel, setVolumeLevel] = useState(1);
+  const [lastVolumeLevel, setLastVolumeLevel] = useState(1);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [previewTime, setPreviewTime] = useState(0);
+  const [previewPosition, setPreviewPosition] = useState(0);
 
   useEffect(() => {
     if (audioRef.current) {
@@ -145,18 +221,25 @@ function Player() {
       };
 
       const handleDurationChange = () => {
-        setDuration(audio.duration);
+        setDuration(audio.duration || 0);
+      };
+
+      const handleLoadedMetadata = () => {
+        setDuration(audio.duration || 0);
+        setCurrentTime(audio.currentTime);
       };
 
       audio.addEventListener('timeupdate', handleTimeUpdate);
       audio.addEventListener('durationchange', handleDurationChange);
+      audio.addEventListener('loadedmetadata', handleLoadedMetadata);
 
       return () => {
         audio.removeEventListener('timeupdate', handleTimeUpdate);
         audio.removeEventListener('durationchange', handleDurationChange);
+        audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
       };
     }
-  }, []);
+  }, [audioRef]);
 
   const formatTime = (time: number) => {
     const minutes = Math.floor(time / 60);
@@ -182,6 +265,64 @@ function Player() {
     setVolume(newVolume);
   };
 
+  const handleVolumeButtonClick = () => {
+    if (volumeLevel === 0) {
+      setVolumeLevel(lastVolumeLevel);
+      setVolume(lastVolumeLevel);
+    } else {
+      setLastVolumeLevel(volumeLevel);
+      setVolumeLevel(0);
+      setVolume(0);
+    }
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const progressBar = e.currentTarget;
+    const rect = progressBar.getBoundingClientRect();
+    const position = e.clientX - rect.left;
+    const percentage = position / progressBar.offsetWidth;
+    const previewTimeValue = percentage * duration;
+    
+    setPreviewTime(previewTimeValue);
+    setPreviewPosition(position);
+  };
+
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    setIsDragging(true);
+    handleProgressClick(e);
+  };
+
+  useEffect(() => {
+    const handleMouseUp = () => {
+      setIsDragging(false);
+    };
+
+    const handleMouseMove = (e: MouseEvent) => {
+      if (isDragging && audioRef.current) {
+        const progressBar = document.querySelector('.progress-bar');
+        if (progressBar) {
+          const rect = progressBar.getBoundingClientRect();
+          const position = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
+          const percentage = position / rect.width;
+          const newTime = percentage * duration;
+          
+          audioRef.current.currentTime = newTime;
+          setCurrentTime(newTime);
+        }
+      }
+    };
+
+    if (isDragging) {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+    }
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [isDragging, duration, audioRef]);
+
   return (
     <PlayerContainer role="region" aria-label="Music player">
       <TrackInfo>
@@ -196,7 +337,13 @@ function Player() {
         )}
       </TrackInfo>
       
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '40%' }}>
+      <div style={{ 
+        display: 'flex', 
+        flexDirection: 'column', 
+        gap: '8px', 
+        width: '40%',
+        margin: '0 auto'
+      }}>
         <PlaybackControls>
           <button 
             onClick={previousSong}
@@ -221,23 +368,41 @@ function Player() {
         
         <ProgressContainer>
           <span>{formatTime(currentTime)}</span>
-          <ProgressBar onClick={handleProgressClick}>
+          <ProgressBar 
+            className="progress-bar"
+            onClick={handleProgressClick}
+            onMouseMove={handleMouseMove}
+            onMouseDown={handleMouseDown}
+            progress={(currentTime / duration) * 100}
+          >
             <Progress 
               className="progress-hover"
-              style={{ width: `${(currentTime / duration) * 100}%` }} 
+              style={{ 
+                width: `${(currentTime / duration) * 100}%`,
+                transition: isDragging ? 'none' : 'width 0.1s linear'
+              }} 
             />
+            <TimePreview
+              style={{
+                left: `${previewPosition}px`,
+                display: isDragging ? 'none' : undefined
+              }}
+            >
+              {formatTime(previewTime)}
+            </TimePreview>
           </ProgressBar>
           <span>{formatTime(duration)}</span>
         </ProgressContainer>
       </div>
 
       <VolumeControls>
-        <button
-          onClick={() => setVolume(volumeLevel === 0 ? 1 : 0)}
+        <VolumeButton
+          onClick={handleVolumeButtonClick}
           aria-label={volumeLevel === 0 ? "Unmute" : "Mute"}
+          className={volumeLevel === 0 ? 'muted' : ''}
         >
           {volumeLevel === 0 ? <FaVolumeMute size={16} /> : <FaVolumeUp size={16} />}
-        </button>
+        </VolumeButton>
         <input
           type="range"
           min="0"
