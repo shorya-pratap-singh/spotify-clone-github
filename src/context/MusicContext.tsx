@@ -19,6 +19,8 @@ interface MusicContextType {
   previousSong: () => void;
   setVolume: (volume: number) => void;
   searchSongs: (term: string) => Song[];
+  playNext: (song: Song) => void;
+  queue: Song[];
 }
 
 const MusicContext = createContext<MusicContextType | undefined>(undefined);
@@ -53,6 +55,7 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
   const [currentSong, setCurrentSong] = useState<Song | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const [queue, setQueue] = useState<Song[]>([...sampleSongs]);
 
   const playSong = (song: Song) => {
     setCurrentSong(song);
@@ -74,11 +77,30 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const playNext = (song: Song) => {
+    if (!currentSong) {
+      playSong(song);
+      return;
+    }
+
+    const newQueue = [...queue];
+    // Remove the song from its current position if it exists
+    const songIndex = newQueue.findIndex(s => s.id === song.id);
+    if (songIndex !== -1) {
+      newQueue.splice(songIndex, 1);
+    }
+    
+    // Insert after current song
+    const currentIndex = newQueue.findIndex(s => s.id === currentSong.id);
+    newQueue.splice(currentIndex + 1, 0, song);
+    setQueue(newQueue);
+  };
+
   const nextSong = () => {
     if (currentSong) {
-      const currentIndex = sampleSongs.findIndex(song => song.id === currentSong.id);
-      const nextIndex = (currentIndex + 1) % sampleSongs.length;
-      playSong(sampleSongs[nextIndex]);
+      const currentIndex = queue.findIndex(song => song.id === currentSong.id);
+      const nextIndex = (currentIndex + 1) % queue.length;
+      playSong(queue[nextIndex]);
     }
   };
 
@@ -118,6 +140,8 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
         previousSong,
         setVolume,
         searchSongs,
+        playNext,
+        queue,
       }}
     >
       <audio 

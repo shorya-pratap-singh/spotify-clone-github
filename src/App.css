@@ -45,19 +45,90 @@
   grid-template-columns: 240px 1fr;
   grid-template-rows: 1fr auto;
   height: 100vh;
-  color: #FFFFFF;
-  background-color: #121212;
+  background: var(--background);
+  color: var(--text);
+  transition: all 0.3s ease;
 }
 
 .main-content {
   grid-area: main;
   overflow-y: auto;
   padding: 20px;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.95));
-  background-color: #121212;
+  background: var(--background);
+  position: relative;
 }
 
-/* Responsive Styles */
+.sidebar {
+  background-color: var(--sidebar-bg);
+  color: var(--text);
+}
+
+.player {
+  background-color: var(--player-bg);
+  color: var(--text);
+}
+
+.song-item {
+  background-color: var(--card-bg);
+}
+
+:root[data-theme="dark"] {
+  --background: #121212;
+  --surface: #181818;
+  --primary: #1DB954;
+  --text: #FFFFFF;
+  --text-secondary: #B3B3B3;
+  --hover: rgba(255, 255, 255, 0.1);
+  --player-bg: rgba(24, 24, 24, 0.98);
+  --sidebar-bg: #000000;
+  --card-bg: rgba(255, 255, 255, 0.05);
+}
+
+:root[data-theme="light"] {
+  --background: linear-gradient(145deg, #F5F5F5, #E5E5E5);
+  --surface: #FFFFFF;
+  --primary: #1DB954;
+  --text: #121212;
+  --text-secondary: #424242;
+  --hover: rgba(0, 0, 0, 0.08);
+  --player-bg: rgba(245, 245, 245, 0.98);
+  --sidebar-bg: #FFFFFF;
+  --card-bg: #FFFFFF;
+  --card-hover: #E8E8E8;
+  --border: #E0E0E0;
+  --shadow: rgba(0, 0, 0, 0.12);
+  --highlight: #F5F5F5;
+  --heading-color: #121212;
+}
+
+:root[data-theme="colorful"] {
+  --background: linear-gradient(45deg, #8B5CF6, #EC4899);
+  --surface: rgba(255, 255, 255, 0.1);
+  --primary: #22D3EE;
+  --text: #FFFFFF;
+  --text-secondary: rgba(255, 255, 255, 0.7);
+  --hover: rgba(255, 255, 255, 0.15);
+  --player-bg: rgba(139, 92, 246, 0.95);
+  --sidebar-bg: rgba(0, 0, 0, 0.3);
+  --card-bg: rgba(255, 255, 255, 0.1);
+}
+
+.main-content::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 240px;
+  right: 0;
+  height: 240px;
+  background: var(--gradient);
+  pointer-events: none;
+}
+
+/* Dynamic color themes */
+.theme-red { background-color: #5c1624; }
+.theme-blue { background-color: #1e3264; }
+.theme-green { background-color: #1db954; }
+
 @media (max-width: 768px) {
   .app {
     grid-template-areas:
@@ -68,8 +139,9 @@
     grid-template-rows: 1fr auto auto;
   }
 
-  .main-content {
-    padding: 15px;
+  .main-content::before {
+    left: 0;
+    height: 160px;
   }
 }
 
@@ -77,4 +149,116 @@
   .main-content {
     padding: 10px;
   }
+}
+
+/* Update existing styles */
+.song-item {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 8px var(--shadow);
+}
+
+.sidebar {
+  background-color: var(--sidebar-bg);
+  color: var(--text);
+  border-right: 1px solid var(--border);
+}
+
+.player {
+  background-color: var(--player-bg);
+  color: var(--text);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 12px var(--shadow);
+}
+
+.main-content {
+  background: var(--background);
+  color: var(--text);
+}
+
+/* Add styles for better text contrast in light theme */
+:root[data-theme="light"] .song-item h4 {
+  color: var(--text);
+  font-weight: 600;
+}
+
+:root[data-theme="light"] .song-item p {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] .nav-links a {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] .nav-links a:hover,
+:root[data-theme="light"] .nav-links a.active {
+  color: var(--text);
+  background-color: var(--highlight);
+}
+
+/* Update light theme specific styles */
+:root[data-theme="light"] h2 {
+  color: var(--text);
+  font-weight: 700;
+}
+
+:root[data-theme="light"] .song-item {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 12px var(--shadow);
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+:root[data-theme="light"] .song-item:hover {
+  background-color: #E8E8E8;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.16);
+}
+
+:root[data-theme="light"] .song-item::before {
+  display: none;
+}
+
+:root[data-theme="light"] .sidebar {
+  background-color: var(--sidebar-bg);
+  border-right: 1px solid var(--border);
+}
+
+:root[data-theme="light"] .player {
+  background-color: var(--player-bg);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 12px var(--shadow);
+}
+
+:root[data-theme="light"] .nav-links a {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] .nav-links a:hover,
+:root[data-theme="light"] .nav-links a.active {
+  color: var(--text);
+  background-color: var(--highlight);
+}
+
+:root[data-theme="light"] .song-item h4 {
+  color: var(--text);
+  font-weight: 600;
+}
+
+:root[data-theme="light"] .song-item p {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] .play-button {
+  background-color: var(--primary);
+  color: white;
+}
+
+:root[data-theme="light"] .options-button {
+  color: var(--text-secondary);
+}
+
+:root[data-theme="light"] .options-button:hover {
+  color: var(--text);
 }

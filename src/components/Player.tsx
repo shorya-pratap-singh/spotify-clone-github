@@ -4,16 +4,14 @@ import { useMusic } from '../context/MusicContext.tsx';
 import { FaPlay, FaPause, FaStepForward, FaStepBackward, FaVolumeMute, FaVolumeUp } from 'react-icons/fa';
 
 const PlayerContainer = styled.div`
-  position: fixed;
-  bottom: 0;
-  width: 100%;
-  height: 90px;
-  background-color: #181818;
-  border-top: 1px solid #282828;
-  padding: 16px;
+  grid-area: player;
+  background-color: var(--player-bg);
+  border-top: 1px solid var(--border);
+  padding: 16px 24px;
+  color: var(--text);
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
 `;
 
 const TrackInfo = styled.div`
@@ -47,6 +45,7 @@ const PlaybackControls = styled.div`
   justify-content: center;
   gap: 24px;
   width: 100%;
+  max-width: 200px;
   margin: 0 auto;
 
   button {
@@ -114,25 +113,33 @@ const VolumeControls = styled.div`
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 20%;
-  justify-content: flex-end;
-  margin-right: 20px;
+  position: absolute;
+  right: 24px;
+  min-width: 150px;
+`;
 
-  input {
-    width: 80px;
-  }
+const CenterControls = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  flex: 1;
+  max-width: 800px;
+  margin: 0 auto;
+  margin-right: 410px;
 `;
 
 const ProgressContainer = styled.div`
   width: 100%;
+  max-width: 800px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: #B3B3B3;
+  color: var(--text-secondary);
   font-size: 0.75rem;
-  max-width: 500px;
   margin: 0 auto;
+  padding: 0 20px;
 `;
 
 const TimePreview = styled.div`
@@ -337,82 +344,68 @@ function Player() {
         )}
       </TrackInfo>
       
-      <div style={{ 
-        display: 'flex', 
-        flexDirection: 'column', 
-        gap: '8px', 
-        width: '40%',
-        margin: '0 auto'
-      }}>
+      <CenterControls>
         <PlaybackControls>
-          <button 
-            onClick={previousSong}
-            aria-label="Previous song"
-          >
+          <button onClick={previousSong} aria-label="Previous song">
             <FaStepBackward size={14} />
           </button>
-          <button 
-            className="play-pause" 
-            onClick={togglePlay}
-            aria-label={isPlaying ? "Pause" : "Play"}
-          >
+          <button className="play-pause" onClick={togglePlay} aria-label={isPlaying ? "Pause" : "Play"}>
             {isPlaying ? <FaPause size={16} /> : <FaPlay size={16} />}
           </button>
-          <button 
-            onClick={nextSong}
-            aria-label="Next song"
-          >
+          <button onClick={nextSong} aria-label="Next song">
             <FaStepForward size={14} />
           </button>
         </PlaybackControls>
         
-        <ProgressContainer>
-          <span>{formatTime(currentTime)}</span>
-          <ProgressBar 
-            className="progress-bar"
-            onClick={handleProgressClick}
-            onMouseMove={handleMouseMove}
-            onMouseDown={handleMouseDown}
-            progress={(currentTime / duration) * 100}
-          >
-            <Progress 
-              className="progress-hover"
-              style={{ 
-                width: `${(currentTime / duration) * 100}%`,
-                transition: isDragging ? 'none' : 'width 0.1s linear'
-              }} 
-            />
-            <TimePreview
-              style={{
-                left: `${previewPosition}px`,
-                display: isDragging ? 'none' : undefined
-              }}
+        <div style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+          <ProgressContainer>
+            <span>{formatTime(currentTime)}</span>
+            <ProgressBar 
+              className="progress-bar"
+              onClick={handleProgressClick}
+              onMouseMove={handleMouseMove}
+              onMouseDown={handleMouseDown}
+              progress={(currentTime / duration) * 100}
             >
-              {formatTime(previewTime)}
-            </TimePreview>
-          </ProgressBar>
-          <span>{formatTime(duration)}</span>
-        </ProgressContainer>
-      </div>
-
-      <VolumeControls>
-        <VolumeButton
-          onClick={handleVolumeButtonClick}
-          aria-label={volumeLevel === 0 ? "Unmute" : "Mute"}
-          className={volumeLevel === 0 ? 'muted' : ''}
-        >
-          {volumeLevel === 0 ? <FaVolumeMute size={16} /> : <FaVolumeUp size={16} />}
-        </VolumeButton>
-        <input
-          type="range"
-          min="0"
-          max="1"
-          step="0.01"
-          value={volumeLevel}
-          onChange={handleVolumeChange}
-          aria-label="Volume control"
-        />
-      </VolumeControls>
+              <Progress 
+                className="progress-hover"
+                style={{ 
+                  width: `${(currentTime / duration) * 100}%`,
+                  transition: isDragging ? 'none' : 'width 0.1s linear'
+                }} 
+              />
+              <TimePreview
+                style={{
+                  left: `${previewPosition}px`,
+                  display: isDragging ? 'none' : undefined
+                }}
+              >
+                {formatTime(previewTime)}
+              </TimePreview>
+            </ProgressBar>
+            <span>{formatTime(duration)}</span>
+          </ProgressContainer>
+          
+          <VolumeControls>
+            <VolumeButton
+              onClick={handleVolumeButtonClick}
+              aria-label={volumeLevel === 0 ? "Unmute" : "Mute"}
+              className={volumeLevel === 0 ? 'muted' : ''}
+            >
+              {volumeLevel === 0 ? <FaVolumeMute size={16} /> : <FaVolumeUp size={16} />}
+            </VolumeButton>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              value={volumeLevel}
+              onChange={handleVolumeChange}
+              aria-label="Volume control"
+            />
+          </VolumeControls>
+        </div>
+      </CenterControls>
     </PlayerContainer>
   );
 }

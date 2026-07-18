@@ -5,11 +5,19 @@ import { FaSearch, FaPlay, FaPause } from 'react-icons/fa';
 
 const SearchContainer = styled.div`
   padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+
+  @media (max-width: 768px) {
+    padding: 16px;
+  }
 `;
 
 const SearchInput = styled.div`
   position: relative;
   margin-bottom: 24px;
+  max-width: 600px;
+  margin: 0 auto 24px;
 
   input {
     width: 100%;
@@ -33,53 +41,78 @@ const SearchInput = styled.div`
     transform: translateY(-50%);
     color: #b3b3b3;
   }
+
+  @media (max-width: 480px) {
+    input {
+      padding: 10px 36px;
+      font-size: 13px;
+    }
+  }
 `;
 
 const ResultsContainer = styled.div`
-  margin-top: 20px;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+
+  @media (max-width: 768px) {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  }
+
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+  }
 `;
 
 const SongItem = styled.div`
   display: flex;
   align-items: center;
-  padding: 10px;
-  gap: 15px;
+  padding: 16px;
+  gap: 16px;
   cursor: pointer;
-  transition: background-color 0.2s;
-  position: relative;
+  transition: all 0.3s ease;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 6px;
+  backdrop-filter: blur(10px);
 
   &:hover {
-    background-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
   }
 
   img {
-    width: 40px;
-    height: 40px;
+    width: 48px;
+    height: 48px;
     border-radius: 4px;
+    object-fit: cover;
   }
 
-  .play-button {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #1DB954;
-    color: white;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    transition: opacity 0.2s;
+  .song-details {
+    flex: 1;
+    h4 {
+      margin: 0;
+      font-size: 16px;
+      color: #fff;
+    }
+    p {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: #b3b3b3;
+    }
   }
 
-  &:hover .play-button {
-    opacity: 1;
-  }
+  @media (max-width: 480px) {
+    padding: 12px;
+    
+    img {
+      width: 40px;
+      height: 40px;
+    }
 
-  &[aria-current="true"] .play-button {
-    opacity: 1;
+    .song-details {
+      h4 { font-size: 14px; }
+      p { font-size: 12px; }
+    }
   }
 `;
 
@@ -130,7 +163,7 @@ function Search() {
               aria-current={currentSong?.id === song.id ? 'true' : undefined}
             >
               <img src={song.cover} alt={`Album art for ${song.title}`} />
-              <div>
+              <div className="song-details">
                 <h4>{song.title}</h4>
                 <p>{song.artist}</p>
               </div>
